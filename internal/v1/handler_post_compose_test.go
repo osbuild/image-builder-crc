@@ -1799,6 +1799,9 @@ func TestComposeCustomizations(t *testing.T) {
 						Enabled: common.ToPtr(true),
 					},
 					Installer: &v1.Installer{
+						Kickstart: &v1.Kickstart{
+							Contents: common.ToPtr("autopart --type=lvm"),
+						},
 						Unattended:   common.ToPtr(true),
 						SudoNopasswd: &[]string{"admin", "%wheel"},
 					},
@@ -1892,6 +1895,9 @@ func TestComposeCustomizations(t *testing.T) {
 						Enabled: common.ToPtr(true),
 					},
 					Installer: &composer.Installer{
+						Kickstart: &composer.Kickstart{
+							Contents: "autopart --type=lvm",
+						},
 						Unattended:   common.ToPtr(true),
 						SudoNopasswd: &[]string{"admin", "%wheel"},
 					},
