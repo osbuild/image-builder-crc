@@ -7,6 +7,24 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for ApiPythonPackageFileResponseCategory.
+const (
+	Package ApiPythonPackageFileResponseCategory = "package"
+	Unknown ApiPythonPackageFileResponseCategory = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the ApiPythonPackageFileResponseCategory enum.
+func (e ApiPythonPackageFileResponseCategory) Valid() bool {
+	switch e {
+	case Package:
+		return true
+	case Unknown:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ApiRepositoryRequestOrigin.
 const (
 	External ApiRepositoryRequestOrigin = "external"
@@ -484,6 +502,9 @@ type ApiLightwellVulnerabilityResponse struct {
 
 	// VulnerabilityId Business identifier (e.g. LWL-2026-4401)
 	VulnerabilityId *string `json:"vulnerability_id,omitempty"`
+
+	// VulnerabilityKey Jira issue key (e.g. LTWL-5717)
+	VulnerabilityKey *string `json:"vulnerability_key,omitempty"`
 }
 
 // ApiLinks defines model for api.Links.
@@ -721,6 +742,34 @@ type ApiPythonPackageDetailResponse struct {
 	UpstreamVersion *string                  `json:"upstream_version,omitempty"`
 	Version         *string                  `json:"version,omitempty"`
 }
+
+// ApiPythonPackageFileCollectionResponse defines model for api.PythonPackageFileCollectionResponse.
+type ApiPythonPackageFileCollectionResponse struct {
+	Data  *[]ApiPythonPackageFileResponse `json:"data,omitempty"`
+	Links *ApiLinks                       `json:"links,omitempty"`
+	Meta  *ApiResponseMetadata            `json:"meta,omitempty"`
+}
+
+// ApiPythonPackageFileResponse defines model for api.PythonPackageFileResponse.
+type ApiPythonPackageFileResponse struct {
+	// Category File category; clients should tolerate future values
+	Category ApiPythonPackageFileResponseCategory `json:"category"`
+
+	// Filename Actual inventory filename
+	Filename string `json:"filename"`
+
+	// Packagetype Pulp type, inferred from the filename only when absent
+	Packagetype *string `json:"packagetype"`
+
+	// Sha256 Lowercase SHA-256 digest, or null when unknown
+	Sha256 *string `json:"sha256"`
+
+	// Size File size in bytes, or null when unknown
+	Size *int `json:"size"`
+}
+
+// ApiPythonPackageFileResponseCategory File category; clients should tolerate future values
+type ApiPythonPackageFileResponseCategory string
 
 // ApiPythonPackageVersionsResponse defines model for api.PythonPackageVersionsResponse.
 type ApiPythonPackageVersionsResponse struct {
@@ -1936,7 +1985,7 @@ type ListLightwellVulnerabilitiesParams struct {
 	// Flag Comma-separated flags to filter on (embargo, duplicate).
 	Flag *string `form:"flag,omitempty" json:"flag,omitempty"`
 
-	// Search Search vulnerability_id, component_name, and title. Minimum 2 characters.
+	// Search Search vulnerability_id, vulnerability_key, component_name, and title. Minimum 2 characters.
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
 
 	// Offset Starting point for retrieving a subset of results. Default value:`0`.
@@ -2156,6 +2205,18 @@ type ListPackagesParams struct {
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
 
 	// SortBy Sort field. Valid fields are name and last_updated. Append :asc or :desc. name defaults to asc. last_updated defaults to desc.
+	SortBy *string `form:"sort_by,omitempty" json:"sort_by,omitempty"`
+}
+
+// ListPythonPackageFilesParams defines parameters for ListPythonPackageFiles.
+type ListPythonPackageFilesParams struct {
+	// Limit Default 100; zero uses default; positive maximum 200; any negative value is unlimited
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Offset Default 0; negative values select from the beginning
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// SortBy filename, filename:asc, or filename:desc (default filename:asc)
 	SortBy *string `form:"sort_by,omitempty" json:"sort_by,omitempty"`
 }
 
