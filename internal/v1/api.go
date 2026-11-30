@@ -1358,7 +1358,9 @@ type ImageTypes string
 
 // Installer Anaconda installer configuration
 type Installer struct {
-	SudoNopasswd *[]string `json:"sudo-nopasswd,omitempty"`
+	// Kickstart Kickstart configuration
+	Kickstart    *Kickstart `json:"kickstart,omitempty"`
+	SudoNopasswd *[]string  `json:"sudo-nopasswd,omitempty"`
 
 	// Unattended Create a kickstart file for a fully automated installation
 	Unattended *bool `json:"unattended,omitempty"`
@@ -1375,6 +1377,12 @@ type Kernel struct {
 	//
 	// Example: kernel-debug
 	Name *string `json:"name,omitempty"`
+}
+
+// Kickstart Kickstart configuration
+type Kickstart struct {
+	// Contents Raw kickstart content
+	Contents *string `json:"contents,omitempty"`
 }
 
 // ListResponseLinks defines model for ListResponseLinks.

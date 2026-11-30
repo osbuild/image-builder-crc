@@ -2022,6 +2022,8 @@ components:
       additionalProperties: false
       description: Anaconda installer configuration
       properties:
+        kickstart:
+          $ref: '#/components/schemas/Kickstart'
         unattended:
           type: boolean
           description: |
@@ -2032,6 +2034,14 @@ components:
             type: string
             description: |
               Enable passwordless sudo for users or groups (groups must be prefixed by %)
+    Kickstart:
+      type: object
+      additionalProperties: false
+      description: Kickstart configuration
+      properties:
+        contents:
+          type: string
+          description: Raw kickstart content
     CACertsCustomization:
       type: object
       additionalProperties: false
