@@ -1684,6 +1684,11 @@ func (h *Handlers) buildCustomizations(ctx echo.Context, cr *ComposeRequest, d *
 			SudoNopasswd: cust.Installer.SudoNopasswd,
 			Unattended:   cust.Installer.Unattended,
 		}
+		if cust.Installer.Kickstart != nil && cust.Installer.Kickstart.Contents != nil {
+			res.Installer.Kickstart = &composer.Kickstart{
+				Contents: *cust.Installer.Kickstart.Contents,
+			}
+		}
 	}
 
 	res.Hostname = cust.Hostname
