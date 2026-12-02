@@ -175,6 +175,7 @@ const (
 	Fedora43       Distributions = "fedora-43"
 	Fedora44       Distributions = "fedora-44"
 	Fedora45       Distributions = "fedora-45"
+	Fedora46       Distributions = "fedora-46"
 	Hummingbird    Distributions = "hummingbird"
 	Rhel10         Distributions = "rhel-10"
 	Rhel100        Distributions = "rhel-10.0"
@@ -241,6 +242,8 @@ func (e Distributions) Valid() bool {
 	case Fedora44:
 		return true
 	case Fedora45:
+		return true
+	case Fedora46:
 		return true
 	case Hummingbird:
 		return true
