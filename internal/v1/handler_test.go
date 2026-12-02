@@ -780,6 +780,7 @@ func TestGetDistributions(t *testing.T) {
 				"fedora-43",
 				"fedora-44",
 				"fedora-45",
+				"fedora-46",
 				"hummingbird",
 			},
 			distros)

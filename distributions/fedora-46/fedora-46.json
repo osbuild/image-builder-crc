@@ -1,0 +1,41 @@
+{
+  "module_platform_id": "platform:f46",
+  "oscap_name": "fedora",
+  "distribution": {
+    "name": "fedora-46",
+    "description": "Fedora Linux 46",
+    "no_package_list": true,
+    "restricted_access": true
+  },
+  "x86_64": {
+    "image_types": [
+      "aws",
+      "azure",
+      "guest-image",
+      "oci",
+      "vsphere",
+      "vsphere-ova",
+      "iot-commit"
+    ],
+    "repositories": [
+      {
+        "id": "fedora",
+        "metalink": "https://mirrors.fedoraproject.org/metalink?repo=fedora-46&arch=x86_64",
+        "rhsm": false
+      }
+    ]
+  },
+  "aarch64": {
+    "image_types": [
+      "aws",
+      "guest-image"
+    ],
+    "repositories": [
+      {
+        "id": "fedora",
+        "metalink": "https://mirrors.fedoraproject.org/metalink?repo=fedora-46&arch=aarch64",
+        "rhsm": false
+      }
+    ]
+  }
+}
