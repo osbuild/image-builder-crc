@@ -1701,8 +1701,9 @@ type ImportKeys struct {
 
 // Installer defines model for Installer.
 type Installer struct {
-	SudoNopasswd *[]string `json:"sudo-nopasswd,omitempty"`
-	Unattended   *bool     `json:"unattended,omitempty"`
+	Kickstart    *Kickstart `json:"kickstart,omitempty"`
+	SudoNopasswd *[]string  `json:"sudo-nopasswd,omitempty"`
+	Unattended   *bool      `json:"unattended,omitempty"`
 }
 
 // Kernel defines model for Kernel.
@@ -1716,6 +1717,11 @@ type Kernel struct {
 	//
 	// Example: kernel-debug
 	Name *string `json:"name,omitempty"`
+}
+
+// Kickstart defines model for Kickstart.
+type Kickstart struct {
+	Contents string `json:"contents"`
 }
 
 // Koji defines model for Koji.
