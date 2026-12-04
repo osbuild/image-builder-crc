@@ -138,11 +138,20 @@ type ApiCoverageReportPackageResponse struct {
 	// Ecosystem Ecosystem of the package
 	Ecosystem *string `json:"ecosystem,omitempty"`
 
+	// LightwellVersions Distinct upstream versions of this package in the Lightwell catalog
+	LightwellVersions *[]string `json:"lightwell_versions,omitempty"`
+
+	// MatchSegment How far the catalog version agrees with the manifest version: major, minor, patch, major-higher, major-lower, or none
+	MatchSegment *string `json:"match_segment,omitempty"`
+
 	// MatchStatus Match status of the package (exact, partial, none)
 	MatchStatus *string `json:"match_status,omitempty"`
 
 	// Name Package name from the manifest
 	Name *string `json:"name,omitempty"`
+
+	// NearestHigherVersion Smallest catalog upstream version strictly above the manifest version
+	NearestHigherVersion *string `json:"nearest_higher_version,omitempty"`
 
 	// Version Package version from the manifest
 	Version *string `json:"version,omitempty"`
@@ -164,6 +173,9 @@ type ApiCoverageReportResponse struct {
 
 	// CveSummary Count of CVEs fixed in remediated repos across covered packages, by severity
 	CveSummary *ApiCveCount `json:"cve_summary,omitempty"`
+
+	// EcosystemCoveragePercentages Per-ecosystem percentages, in the same order as ecosystem_coverage_summary
+	EcosystemCoveragePercentages *[]ApiEcosystemCoveragePercentages `json:"ecosystem_coverage_percentages,omitempty"`
 
 	// EcosystemCoverageSummary Per-ecosystem breakdown
 	EcosystemCoverageSummary *[]ApiEcosystemCoverageSummary `json:"ecosystem_coverage_summary,omitempty"`
@@ -223,6 +235,35 @@ type ApiCveRange struct {
 
 	// Low Lowest CVSS severity score among the package's CVEs
 	Low *float32 `json:"low,omitempty"`
+}
+
+// ApiEcosystemCoveragePercentages defines model for api.EcosystemCoveragePercentages.
+type ApiEcosystemCoveragePercentages struct {
+	Ecosystem *string `json:"ecosystem,omitempty"`
+
+	// Exact Exact version match
+	Exact *float32 `json:"exact,omitempty"`
+
+	// Major Partial match through the major component
+	Major *float32 `json:"major,omitempty"`
+
+	// MajorHigher User major is higher than every catalog major
+	MajorHigher *float32 `json:"major_higher,omitempty"`
+
+	// MajorLower User major is lower than every catalog major
+	MajorLower *float32 `json:"major_lower,omitempty"`
+
+	// Minor Partial match through the minor component
+	Minor *float32 `json:"minor,omitempty"`
+
+	// NoCoverage Name is not in the catalog
+	NoCoverage *float32 `json:"no_coverage,omitempty"`
+
+	// None Name is in the catalog and no closer segment applies
+	None *float32 `json:"none,omitempty"`
+
+	// Patch Partial match through the patch component
+	Patch *float32 `json:"patch,omitempty"`
 }
 
 // ApiEcosystemCoverageSummary defines model for api.EcosystemCoverageSummary.
@@ -321,10 +362,123 @@ type ApiLightwellAdvisoryResponse struct {
 	Upstream       *[]string `json:"upstream,omitempty"`
 }
 
+// ApiLightwellBeaconGlobalStatisticsMonth defines model for api.LightwellBeaconGlobalStatisticsMonth.
+type ApiLightwellBeaconGlobalStatisticsMonth struct {
+	// CidCount Count for the requested CID
+	CidCount *int `json:"cid_count,omitempty"`
+
+	// Month Calendar month, 1-12
+	Month *int `json:"month,omitempty"`
+}
+
+// ApiLightwellBeaconGlobalStatisticsResponse defines model for api.LightwellBeaconGlobalStatisticsResponse.
+type ApiLightwellBeaconGlobalStatisticsResponse struct {
+	// SharedPackages Twelve months of packages another CID is also requesting fixes for, zero when none
+	SharedPackages *[]ApiLightwellBeaconGlobalStatisticsMonth `json:"shared_packages,omitempty"`
+
+	// SharedVulnerabilities Twelve months of vulnerabilities also submitted by another CID, zero when none
+	SharedVulnerabilities *[]ApiLightwellBeaconGlobalStatisticsMonth `json:"shared_vulnerabilities,omitempty"`
+
+	// TotalVulnerabilities Twelve months of shipped vulnerabilities, oldest first, counted in the month the first build shipped, zero when none shipped
+	TotalVulnerabilities *[]ApiLightwellBeaconTotalVulnerabilityMonth `json:"total_vulnerabilities,omitempty"`
+}
+
+// ApiLightwellBeaconPackage defines model for api.LightwellBeaconPackage.
+type ApiLightwellBeaconPackage struct {
+	ComponentName           *string           `json:"component_name,omitempty"`
+	ComponentVersion        *string           `json:"component_version,omitempty"`
+	Ecosystem               *string           `json:"ecosystem,omitempty"`
+	HighestPublishedVersion *string           `json:"highest_published_version"`
+	HighestSeverity         *string           `json:"highest_severity"`
+	SeverityCounts          *map[string]int64 `json:"severity_counts,omitempty"`
+	StatusCounts            *map[string]int64 `json:"status_counts,omitempty"`
+	VulnerabilityCount      *int              `json:"vulnerability_count,omitempty"`
+}
+
+// ApiLightwellBeaconPackageCollection defines model for api.LightwellBeaconPackageCollection.
+type ApiLightwellBeaconPackageCollection struct {
+	Data  *[]ApiLightwellBeaconPackage   `json:"data,omitempty"`
+	Links *ApiLinks                      `json:"links,omitempty"`
+	Meta  *ApiLightwellBeaconPackageMeta `json:"meta,omitempty"`
+}
+
+// ApiLightwellBeaconPackageMeta defines model for api.LightwellBeaconPackageMeta.
+type ApiLightwellBeaconPackageMeta struct {
+	// Count Total count of results
+	Count *int `json:"count,omitempty"`
+
+	// Limit Limit of results used for the request
+	Limit *int `json:"limit,omitempty"`
+
+	// Offset Offset into results used for the request
+	Offset               *int                                    `json:"offset,omitempty"`
+	VulnerabilitySummary *ApiLightwellBeaconVulnerabilitySummary `json:"vulnerability_summary,omitempty"`
+}
+
+// ApiLightwellBeaconPackageVulnerability defines model for api.LightwellBeaconPackageVulnerability.
+type ApiLightwellBeaconPackageVulnerability struct {
+	Cvss              *float32  `json:"cvss,omitempty"`
+	Duplicate         *bool     `json:"duplicate,omitempty"`
+	DuplicateOf       *string   `json:"duplicate_of,omitempty"`
+	DuplicateOfStatus *string   `json:"duplicate_of_status,omitempty"`
+	LastUpdated       *string   `json:"last_updated,omitempty"`
+	OnHoldReasons     *[]string `json:"on_hold_reasons,omitempty"`
+	PublishedVersions *[]string `json:"published_versions,omitempty"`
+	ResolutionReason  *string   `json:"resolution_reason,omitempty"`
+	Severity          *string   `json:"severity,omitempty"`
+	Status            *string   `json:"status,omitempty"`
+	Title             *string   `json:"title,omitempty"`
+	Uuid              *string   `json:"uuid,omitempty"`
+	VulnerabilityId   *string   `json:"vulnerability_id,omitempty"`
+}
+
+// ApiLightwellBeaconPackageVulnerabilityCollection defines model for api.LightwellBeaconPackageVulnerabilityCollection.
+type ApiLightwellBeaconPackageVulnerabilityCollection struct {
+	Data  *[]ApiLightwellBeaconPackageVulnerability   `json:"data,omitempty"`
+	Links *ApiLinks                                   `json:"links,omitempty"`
+	Meta  *ApiLightwellBeaconPackageVulnerabilityMeta `json:"meta,omitempty"`
+}
+
+// ApiLightwellBeaconPackageVulnerabilityMeta defines model for api.LightwellBeaconPackageVulnerabilityMeta.
+type ApiLightwellBeaconPackageVulnerabilityMeta struct {
+	// Count Total count of results
+	Count                   *int    `json:"count,omitempty"`
+	HighestPublishedVersion *string `json:"highest_published_version"`
+	HighestSeverity         *string `json:"highest_severity"`
+
+	// Limit Limit of results used for the request
+	Limit *int `json:"limit,omitempty"`
+
+	// Offset Offset into results used for the request
+	Offset             *int              `json:"offset,omitempty"`
+	StatusCounts       *map[string]int64 `json:"status_counts,omitempty"`
+	VulnerabilityCount *int              `json:"vulnerability_count,omitempty"`
+}
+
 // ApiLightwellBeaconStatusResponse defines model for api.LightwellBeaconStatusResponse.
 type ApiLightwellBeaconStatusResponse struct {
 	// LastProcessedAt When the latest successful beacon sync started
 	LastProcessedAt *string `json:"last_processed_at,omitempty"`
+}
+
+// ApiLightwellBeaconTotalVulnerabilityMonth defines model for api.LightwellBeaconTotalVulnerabilityMonth.
+type ApiLightwellBeaconTotalVulnerabilityMonth struct {
+	// CidCount Those vulnerabilities linked to the requested CID
+	CidCount *int `json:"cid_count,omitempty"`
+
+	// GlobalCount Non-duplicate vulnerabilities shipped to the Lightwell Network
+	GlobalCount *int `json:"global_count,omitempty"`
+
+	// Month Calendar month, 1-12
+	Month *int `json:"month,omitempty"`
+}
+
+// ApiLightwellBeaconVulnerabilitySummary defines model for api.LightwellBeaconVulnerabilitySummary.
+type ApiLightwellBeaconVulnerabilitySummary struct {
+	Count         *int              `json:"count,omitempty"`
+	CriticalCount *int              `json:"critical_count,omitempty"`
+	EmbargoCount  *int              `json:"embargo_count,omitempty"`
+	StatusCounts  *map[string]int64 `json:"status_counts,omitempty"`
 }
 
 // ApiLightwellCustomerIdsResponse defines model for api.LightwellCustomerIdsResponse.
@@ -1907,7 +2061,7 @@ type ErrorsHandlerError struct {
 
 // CreateCoverageReportMultipartBody defines body for CreateCoverageReport for multipart/form-data ContentType.
 type CreateCoverageReportMultipartBody struct {
-	// CatalogSource Catalog source for analysis: pulp (default) or db
+	// CatalogSource Catalog source for analysis: db (default) or pulp
 	CatalogSource *string `json:"catalog_source,omitempty"`
 
 	// File Manifest file (CycloneDX, SPDX, etc.)
@@ -1924,6 +2078,9 @@ type ListCoverageReportPackagesParams struct {
 
 	// MatchStatus A comma separated list of match statuses to filter on (exact, partial, none)
 	MatchStatus *string `form:"match_status,omitempty" json:"match_status,omitempty"`
+
+	// CveSeverities A comma separated list of CVE severities to filter on (critical, important, moderate, low)
+	CveSeverities *string `form:"cve_severities,omitempty" json:"cve_severities,omitempty"`
 
 	// Offset Starting point for pagination. Default: 0
 	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
@@ -1962,6 +2119,66 @@ type ListLightwellAdvisoriesParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// Offset Offset into results
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+}
+
+// GetLightwellBeaconGlobalStatisticsParams defines parameters for GetLightwellBeaconGlobalStatistics.
+type GetLightwellBeaconGlobalStatisticsParams struct {
+	// Cid Customer ID (required).
+	Cid string `form:"cid" json:"cid"`
+}
+
+// ListLightwellPackageSummariesParams defines parameters for ListLightwellPackageSummaries.
+type ListLightwellPackageSummariesParams struct {
+	// CustomerId Customer ID
+	CustomerId string `form:"customer_id" json:"customer_id"`
+
+	// Severity Comma-separated severities
+	Severity *string `form:"severity,omitempty" json:"severity,omitempty"`
+
+	// Status Comma-separated statuses
+	Status *string `form:"status,omitempty" json:"status,omitempty"`
+
+	// Complexity Comma-separated complexities
+	Complexity *string `form:"complexity,omitempty" json:"complexity,omitempty"`
+
+	// LtwlsuptTicketId Comma-separated Lightwell support ticket IDs
+	LtwlsuptTicketId *string `form:"ltwlsupt_ticket_id,omitempty" json:"ltwlsupt_ticket_id,omitempty"`
+
+	// Flag Comma-separated flags (embargo, duplicate)
+	Flag *string `form:"flag,omitempty" json:"flag,omitempty"`
+
+	// Search Search vulnerability ID, package name or title
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
+
+	// AllAddressed Only packages whose customer records are all in Lightwell Network
+	AllAddressed *bool `form:"all_addressed,omitempty" json:"all_addressed,omitempty"`
+
+	// Limit Maximum packages to return
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Offset Package offset
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+}
+
+// ListLightwellPackageVulnerabilitiesParams defines parameters for ListLightwellPackageVulnerabilities.
+type ListLightwellPackageVulnerabilitiesParams struct {
+	// CustomerId Customer ID
+	CustomerId string `form:"customer_id" json:"customer_id"`
+
+	// Ecosystem Exact ecosystem (empty for missing ecosystem)
+	Ecosystem *string `form:"ecosystem,omitempty" json:"ecosystem,omitempty"`
+
+	// ComponentName Exact component name
+	ComponentName string `form:"component_name" json:"component_name"`
+
+	// ComponentVersion Exact component version (may be empty)
+	ComponentVersion string `form:"component_version" json:"component_version"`
+
+	// Limit Maximum records to return
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Offset Record offset
 	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
 }
 

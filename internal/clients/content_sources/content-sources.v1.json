@@ -141,12 +141,27 @@
                         "description": "Ecosystem of the package",
                         "type": "string"
                     },
+                    "lightwell_versions": {
+                        "description": "Distinct upstream versions of this package in the Lightwell catalog",
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "match_segment": {
+                        "description": "How far the catalog version agrees with the manifest version: major, minor, patch, major-higher, major-lower, or none",
+                        "type": "string"
+                    },
                     "match_status": {
                         "description": "Match status of the package (exact, partial, none)",
                         "type": "string"
                     },
                     "name": {
                         "description": "Package name from the manifest",
+                        "type": "string"
+                    },
+                    "nearest_higher_version": {
+                        "description": "Smallest catalog upstream version strictly above the manifest version",
                         "type": "string"
                     },
                     "version": {
@@ -181,6 +196,13 @@
                             }
                         ],
                         "description": "Count of CVEs fixed in remediated repos across covered packages, by severity"
+                    },
+                    "ecosystem_coverage_percentages": {
+                        "description": "Per-ecosystem percentages, in the same order as ecosystem_coverage_summary",
+                        "items": {
+                            "$ref": "#/components/schemas/api.EcosystemCoveragePercentages"
+                        },
+                        "type": "array"
                     },
                     "ecosystem_coverage_summary": {
                         "description": "Per-ecosystem breakdown",
@@ -275,6 +297,46 @@
                     },
                     "low": {
                         "description": "Lowest CVSS severity score among the package's CVEs",
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "api.EcosystemCoveragePercentages": {
+                "properties": {
+                    "ecosystem": {
+                        "type": "string"
+                    },
+                    "exact": {
+                        "description": "Exact version match",
+                        "type": "number"
+                    },
+                    "major": {
+                        "description": "Partial match through the major component",
+                        "type": "number"
+                    },
+                    "major_higher": {
+                        "description": "User major is higher than every catalog major",
+                        "type": "number"
+                    },
+                    "major_lower": {
+                        "description": "User major is lower than every catalog major",
+                        "type": "number"
+                    },
+                    "minor": {
+                        "description": "Partial match through the minor component",
+                        "type": "number"
+                    },
+                    "no_coverage": {
+                        "description": "Name is not in the catalog",
+                        "type": "number"
+                    },
+                    "none": {
+                        "description": "Name is in the catalog and no closer segment applies",
+                        "type": "number"
+                    },
+                    "patch": {
+                        "description": "Partial match through the patch component",
                         "type": "number"
                     }
                 },
@@ -488,11 +550,266 @@
                 },
                 "type": "object"
             },
+            "api.LightwellBeaconGlobalStatisticsMonth": {
+                "properties": {
+                    "cid_count": {
+                        "description": "Count for the requested CID",
+                        "type": "integer"
+                    },
+                    "month": {
+                        "description": "Calendar month, 1-12",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "api.LightwellBeaconGlobalStatisticsResponse": {
+                "properties": {
+                    "shared_packages": {
+                        "description": "Twelve months of packages another CID is also requesting fixes for, zero when none",
+                        "items": {
+                            "$ref": "#/components/schemas/api.LightwellBeaconGlobalStatisticsMonth"
+                        },
+                        "type": "array"
+                    },
+                    "shared_vulnerabilities": {
+                        "description": "Twelve months of vulnerabilities also submitted by another CID, zero when none",
+                        "items": {
+                            "$ref": "#/components/schemas/api.LightwellBeaconGlobalStatisticsMonth"
+                        },
+                        "type": "array"
+                    },
+                    "total_vulnerabilities": {
+                        "description": "Twelve months of shipped vulnerabilities, oldest first, counted in the month the first build shipped, zero when none shipped",
+                        "items": {
+                            "$ref": "#/components/schemas/api.LightwellBeaconTotalVulnerabilityMonth"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "api.LightwellBeaconPackage": {
+                "properties": {
+                    "component_name": {
+                        "type": "string"
+                    },
+                    "component_version": {
+                        "type": "string"
+                    },
+                    "ecosystem": {
+                        "type": "string"
+                    },
+                    "highest_published_version": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "highest_severity": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "severity_counts": {
+                        "additionalProperties": {
+                            "format": "int64",
+                            "type": "integer"
+                        },
+                        "type": "object"
+                    },
+                    "status_counts": {
+                        "additionalProperties": {
+                            "format": "int64",
+                            "type": "integer"
+                        },
+                        "type": "object"
+                    },
+                    "vulnerability_count": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "api.LightwellBeaconPackageCollection": {
+                "properties": {
+                    "data": {
+                        "items": {
+                            "$ref": "#/components/schemas/api.LightwellBeaconPackage"
+                        },
+                        "type": "array"
+                    },
+                    "links": {
+                        "$ref": "#/components/schemas/api.Links"
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/api.LightwellBeaconPackageMeta"
+                    }
+                },
+                "type": "object"
+            },
+            "api.LightwellBeaconPackageMeta": {
+                "properties": {
+                    "count": {
+                        "description": "Total count of results",
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "description": "Limit of results used for the request",
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "description": "Offset into results used for the request",
+                        "type": "integer"
+                    },
+                    "vulnerability_summary": {
+                        "$ref": "#/components/schemas/api.LightwellBeaconVulnerabilitySummary"
+                    }
+                },
+                "type": "object"
+            },
+            "api.LightwellBeaconPackageVulnerability": {
+                "properties": {
+                    "cvss": {
+                        "type": "number"
+                    },
+                    "duplicate": {
+                        "type": "boolean"
+                    },
+                    "duplicate_of": {
+                        "type": "string"
+                    },
+                    "duplicate_of_status": {
+                        "type": "string"
+                    },
+                    "last_updated": {
+                        "type": "string"
+                    },
+                    "on_hold_reasons": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "published_versions": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "resolution_reason": {
+                        "type": "string"
+                    },
+                    "severity": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "uuid": {
+                        "type": "string"
+                    },
+                    "vulnerability_id": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "api.LightwellBeaconPackageVulnerabilityCollection": {
+                "properties": {
+                    "data": {
+                        "items": {
+                            "$ref": "#/components/schemas/api.LightwellBeaconPackageVulnerability"
+                        },
+                        "type": "array"
+                    },
+                    "links": {
+                        "$ref": "#/components/schemas/api.Links"
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/api.LightwellBeaconPackageVulnerabilityMeta"
+                    }
+                },
+                "type": "object"
+            },
+            "api.LightwellBeaconPackageVulnerabilityMeta": {
+                "properties": {
+                    "count": {
+                        "description": "Total count of results",
+                        "type": "integer"
+                    },
+                    "highest_published_version": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "highest_severity": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "limit": {
+                        "description": "Limit of results used for the request",
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "description": "Offset into results used for the request",
+                        "type": "integer"
+                    },
+                    "status_counts": {
+                        "additionalProperties": {
+                            "format": "int64",
+                            "type": "integer"
+                        },
+                        "type": "object"
+                    },
+                    "vulnerability_count": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "api.LightwellBeaconStatusResponse": {
                 "properties": {
                     "last_processed_at": {
                         "description": "When the latest successful beacon sync started",
                         "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "api.LightwellBeaconTotalVulnerabilityMonth": {
+                "properties": {
+                    "cid_count": {
+                        "description": "Those vulnerabilities linked to the requested CID",
+                        "type": "integer"
+                    },
+                    "global_count": {
+                        "description": "Non-duplicate vulnerabilities shipped to the Lightwell Network",
+                        "type": "integer"
+                    },
+                    "month": {
+                        "description": "Calendar month, 1-12",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "api.LightwellBeaconVulnerabilitySummary": {
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "critical_count": {
+                        "type": "integer"
+                    },
+                    "embargo_count": {
+                        "type": "integer"
+                    },
+                    "status_counts": {
+                        "additionalProperties": {
+                            "format": "int64",
+                            "type": "integer"
+                        },
+                        "type": "object"
                     }
                 },
                 "type": "object"
@@ -3299,7 +3616,7 @@
                             "schema": {
                                 "properties": {
                                     "catalog_source": {
-                                        "description": "Catalog source for analysis: pulp (default) or db",
+                                        "description": "Catalog source for analysis: db (default) or pulp",
                                         "type": "string",
                                         "x-formData-name": "catalog_source"
                                     },
@@ -3473,6 +3790,14 @@
                         "description": "A comma separated list of match statuses to filter on (exact, partial, none)",
                         "in": "query",
                         "name": "match_status",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "A comma separated list of CVE severities to filter on (critical, important, moderate, low)",
+                        "in": "query",
+                        "name": "cve_severities",
                         "schema": {
                             "type": "string"
                         }
@@ -3792,6 +4117,339 @@
                 "summary": "List Lightwell Advisories",
                 "tags": [
                     "lightwell"
+                ]
+            }
+        },
+        "/lightwell/beacon/global_statistics/": {
+            "get": {
+                "description": "Monthly Beacon counts for one CID over the trailing 12 UTC calendar months, oldest first, with a zero for every month that has no rows.",
+                "operationId": "getLightwellBeaconGlobalStatistics",
+                "parameters": [
+                    {
+                        "description": "Customer ID (required).",
+                        "in": "query",
+                        "name": "cid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/api.LightwellBeaconGlobalStatisticsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "428": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Precondition Required"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "summary": "Get Lightwell beacon global statistics",
+                "tags": [
+                    "lightwell_vulnerabilities"
+                ]
+            }
+        },
+        "/lightwell/beacon/packages/": {
+            "get": {
+                "description": "Group matching vulnerability records by ecosystem, component name and component version.",
+                "operationId": "listLightwellPackageSummaries",
+                "parameters": [
+                    {
+                        "description": "Customer ID",
+                        "in": "query",
+                        "name": "customer_id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Comma-separated severities",
+                        "in": "query",
+                        "name": "severity",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Comma-separated statuses",
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Comma-separated complexities",
+                        "in": "query",
+                        "name": "complexity",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Comma-separated Lightwell support ticket IDs",
+                        "in": "query",
+                        "name": "ltwlsupt_ticket_id",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Comma-separated flags (embargo, duplicate)",
+                        "in": "query",
+                        "name": "flag",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Search vulnerability ID, package name or title",
+                        "in": "query",
+                        "name": "search",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Only packages whose customer records are all in Lightwell Network",
+                        "in": "query",
+                        "name": "all_addressed",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "description": "Maximum packages to return",
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "Package offset",
+                        "in": "query",
+                        "name": "offset",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/api.LightwellBeaconPackageCollection"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "428": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Precondition Required"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "summary": "List Beacon package summaries",
+                "tags": [
+                    "lightwell_vulnerabilities"
+                ]
+            }
+        },
+        "/lightwell/beacon/packages/vulnerabilities/": {
+            "get": {
+                "description": "Return all records for the customer and package in pipeline order, with summary fields across all pages.",
+                "operationId": "listLightwellPackageVulnerabilities",
+                "parameters": [
+                    {
+                        "description": "Customer ID",
+                        "in": "query",
+                        "name": "customer_id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact ecosystem (empty for missing ecosystem)",
+                        "in": "query",
+                        "name": "ecosystem",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact component name",
+                        "in": "query",
+                        "name": "component_name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact component version (may be empty)",
+                        "in": "query",
+                        "name": "component_version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Maximum records to return",
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "Record offset",
+                        "in": "query",
+                        "name": "offset",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/api.LightwellBeaconPackageVulnerabilityCollection"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "428": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Precondition Required"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "summary": "List vulnerability records for a Beacon package",
+                "tags": [
+                    "lightwell_vulnerabilities"
                 ]
             }
         },
@@ -7254,7 +7912,7 @@
         },
         "/repositories/{uuid}/python_packages/{name}/{version}/files": {
             "get": {
-                "description": "List actual Python distribution files for one exact full release, including its build suffix. Downloads and security artifacts are not included. Unknown metadata is null. Uses the complete Pulp inventory independently of the package mirror.",
+                "description": "List actual Python distribution files for one exact full release, including its build suffix. Returns metadata; append /{filename} to this route to download a selected file and verify its SHA-256 when available. Security artifacts are not included. Unknown metadata is null. Uses the complete Pulp inventory independently of the package mirror.",
                 "operationId": "listPythonPackageFiles",
                 "parameters": [
                     {
@@ -7382,6 +8040,158 @@
                     }
                 },
                 "summary": "List Python Package Files",
+                "tags": [
+                    "packages"
+                ]
+            }
+        },
+        "/repositories/{uuid}/python_packages/{name}/{version}/files/{filename}": {
+            "get": {
+                "description": "Stream one exact, case-sensitive filename from the complete authorized Python inventory for an exact full release, including its build suffix; there is no latest-build fallback. Percent-encode each path segment once, including + as %2B. Listing pagination and sorting do not constrain selection. Returns the full 200 representation even when Range or conditional headers are supplied; range/resume and conditional downloads are not supported. Errors before streaming use the JSON error envelope. An interrupted transfer closes the connection or resets the stream without appending JSON; check read errors and verify the completed file against listing's SHA-256 when available. Inventory and content are separate requests against a mutable distribution.",
+                "operationId": "downloadPythonPackageFile",
+                "parameters": [
+                    {
+                        "description": "Repository configuration UUID",
+                        "in": "path",
+                        "name": "uuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Python package name, normalized before lookup",
+                        "in": "path",
+                        "name": "name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact full Python version, including any build suffix; encode + as %2B",
+                        "in": "path",
+                        "name": "version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact inventory filename (case-sensitive); encode once as one path segment; separators, controls, . and .. are rejected",
+                        "in": "path",
+                        "name": "filename",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "format": "binary",
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "description": "Complete file bytes; a 200 status alone does not establish transfer completion",
+                        "headers": {
+                            "Cache-Control": {
+                                "description": "private, no-store",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Content-Disposition": {
+                                "description": "Attachment with the selected inventory filename, safely quoted or encoded",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Content-Length": {
+                                "description": "File size in bytes when known and consistent, including zero; omitted when unknown",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-Content-Type-Options": {
+                                "description": "nosniff",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Invalid coordinates or filename, missing identity, or a non-Python Lightwell repository"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Access denied by identity or RBAC middleware"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Repository, exact release, or filename unavailable to the caller, or selected content no longer available"
+                    },
+                    "428": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Lightwell terms acceptance required"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Sanitized inventory, mapping, configuration, or upstream failure before streaming"
+                    }
+                },
+                "security": [
+                    {
+                        "RhIdentity": []
+                    }
+                ],
+                "summary": "Download a Python Package File",
                 "tags": [
                     "packages"
                 ]
