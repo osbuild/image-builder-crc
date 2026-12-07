@@ -4056,6 +4056,14 @@
                         }
                     },
                     {
+                        "description": "Return advisories from demo repositories instead of production ones (default false)",
+                        "in": "query",
+                        "name": "demo",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
                         "description": "Limit of results to return",
                         "in": "query",
                         "name": "limit",

@@ -2115,6 +2115,9 @@ type ListLightwellAdvisoriesParams struct {
 	// LatestRelease When true, return only advisories from the highest Lightwell rebuild (baseline, then novel, then hotfix) of the package/version. Requires package_name and package_version.
 	LatestRelease *bool `form:"latest_release,omitempty" json:"latest_release,omitempty"`
 
+	// Demo Return advisories from demo repositories instead of production ones (default false)
+	Demo *bool `form:"demo,omitempty" json:"demo,omitempty"`
+
 	// Limit Limit of results to return
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
