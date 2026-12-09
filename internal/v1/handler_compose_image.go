@@ -1684,9 +1684,9 @@ func (h *Handlers) buildCustomizations(ctx echo.Context, cr *ComposeRequest, d *
 			SudoNopasswd: cust.Installer.SudoNopasswd,
 			Unattended:   cust.Installer.Unattended,
 		}
-		if cust.Installer.Kickstart != nil && cust.Installer.Kickstart.Contents != nil {
+		if cust.Installer.Kickstart != nil {
 			res.Installer.Kickstart = &composer.Kickstart{
-				Contents: *cust.Installer.Kickstart.Contents,
+				Contents: cust.Installer.Kickstart.Contents,
 			}
 		}
 	}
