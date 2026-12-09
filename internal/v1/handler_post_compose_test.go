@@ -1800,7 +1800,7 @@ func TestComposeCustomizations(t *testing.T) {
 					},
 					Installer: &v1.Installer{
 						Kickstart: &v1.Kickstart{
-							Contents: common.ToPtr("autopart --type=lvm"),
+							Contents: "autopart --type=lvm",
 						},
 						Unattended:   common.ToPtr(true),
 						SudoNopasswd: &[]string{"admin", "%wheel"},

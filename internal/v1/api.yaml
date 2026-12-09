@@ -2039,6 +2039,8 @@ components:
       type: object
       additionalProperties: false
       description: Kickstart configuration
+      required:
+        - contents
       properties:
         contents:
           type: string

@@ -1386,7 +1386,7 @@ type Kernel struct {
 // Kickstart Kickstart configuration
 type Kickstart struct {
 	// Contents Raw kickstart content
-	Contents *string `json:"contents,omitempty"`
+	Contents string `json:"contents"`
 }
 
 // ListResponseLinks defines model for ListResponseLinks.
