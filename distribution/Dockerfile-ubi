@@ -15,7 +15,7 @@ RUN go install github.com/jackc/tern@latest
 # ubi10-minimal does not ship libcrypt.so.2 (libxcrypt). The cgo image-builder
 # binary needs it; ubi9-minimal provided the library in the base image.
 FROM registry.access.redhat.com/ubi10/ubi-minimal:latest
-RUN microdnf install -y libxcrypt && microdnf clean all
+RUN microdnf install -y libxcrypt jq && microdnf clean all
 RUN mkdir /app
 RUN mkdir -p "/opt/migrate/"
 COPY --from=builder /opt/app-root/src/go/bin/image-builder /app/
