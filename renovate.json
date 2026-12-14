@@ -6,5 +6,19 @@
   "prConcurrentLimit": 3,
   "gomod": {
     "enabled": false
-  }
+  },
+  "dockerfile": {
+    "enabled": true
+  },
+  "packageRules": [
+    {
+      "matchManagers": ["dockerfile"],
+      "matchPackageNames": [
+        "registry.access.redhat.com/ubi10/go-toolset",
+        "registry.access.redhat.com/ubi10/ubi-minimal"
+      ],
+      "groupName": "ubi10 container bases (Dockerfile-ubi)",
+      "schedule": ["earlyMondays"]
+    }
+  ]
 }
