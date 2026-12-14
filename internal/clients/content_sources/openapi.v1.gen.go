@@ -7,18 +7,36 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for ApiMavenPackageFileResponseCategory.
+const (
+	ApiMavenPackageFileResponseCategoryPackage ApiMavenPackageFileResponseCategory = "package"
+	ApiMavenPackageFileResponseCategoryUnknown ApiMavenPackageFileResponseCategory = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the ApiMavenPackageFileResponseCategory enum.
+func (e ApiMavenPackageFileResponseCategory) Valid() bool {
+	switch e {
+	case ApiMavenPackageFileResponseCategoryPackage:
+		return true
+	case ApiMavenPackageFileResponseCategoryUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ApiPythonPackageFileResponseCategory.
 const (
-	Package ApiPythonPackageFileResponseCategory = "package"
-	Unknown ApiPythonPackageFileResponseCategory = "unknown"
+	ApiPythonPackageFileResponseCategoryPackage ApiPythonPackageFileResponseCategory = "package"
+	ApiPythonPackageFileResponseCategoryUnknown ApiPythonPackageFileResponseCategory = "unknown"
 )
 
 // Valid indicates whether the value is a known member of the ApiPythonPackageFileResponseCategory enum.
 func (e ApiPythonPackageFileResponseCategory) Valid() bool {
 	switch e {
-	case Package:
+	case ApiPythonPackageFileResponseCategoryPackage:
 		return true
-	case Unknown:
+	case ApiPythonPackageFileResponseCategoryUnknown:
 		return true
 	default:
 		return false
@@ -704,6 +722,31 @@ type ApiMavenPackageDetailResponse struct {
 	UpstreamVersion *string           `json:"upstream_version,omitempty"`
 	Version         *string           `json:"version,omitempty"`
 }
+
+// ApiMavenPackageFileCollectionResponse defines model for api.MavenPackageFileCollectionResponse.
+type ApiMavenPackageFileCollectionResponse struct {
+	Data  *[]ApiMavenPackageFileResponse `json:"data,omitempty"`
+	Links *ApiLinks                      `json:"links,omitempty"`
+	Meta  *ApiResponseMetadata           `json:"meta,omitempty"`
+}
+
+// ApiMavenPackageFileResponse defines model for api.MavenPackageFileResponse.
+type ApiMavenPackageFileResponse struct {
+	Category ApiMavenPackageFileResponseCategory `json:"category"`
+	Filename string                              `json:"filename"`
+
+	// Packagetype Known package extension inferred from the discovered filename, or null
+	Packagetype *string `json:"packagetype"`
+
+	// Sha256 SHA-256, or null when unknown
+	Sha256 *string `json:"sha256"`
+
+	// Size Bytes, or null when unknown
+	Size *int `json:"size"`
+}
+
+// ApiMavenPackageFileResponseCategory defines model for ApiMavenPackageFileResponse.Category.
+type ApiMavenPackageFileResponseCategory string
 
 // ApiMavenPackageVersionsResponse defines model for api.MavenPackageVersionsResponse.
 type ApiMavenPackageVersionsResponse struct {
@@ -2395,6 +2438,18 @@ type ListRepositoriesEnvironmentsParams struct {
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
 
 	// SortBy Sort the response based on specific repository parameters. Sort criteria can include `id`, `name`, and `description`.
+	SortBy *string `form:"sort_by,omitempty" json:"sort_by,omitempty"`
+}
+
+// ListMavenPackageFilesParams defines parameters for ListMavenPackageFiles.
+type ListMavenPackageFilesParams struct {
+	// Limit Default/zero: 100; positive maximum: 200; negative: unlimited
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Offset Default: 0; negative values select from the start
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// SortBy filename, filename:asc, or filename:desc (default filename:asc)
 	SortBy *string `form:"sort_by,omitempty" json:"sort_by,omitempty"`
 }
 

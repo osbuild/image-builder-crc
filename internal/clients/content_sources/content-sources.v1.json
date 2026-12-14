@@ -1229,6 +1229,61 @@
                 },
                 "type": "object"
             },
+            "api.MavenPackageFileCollectionResponse": {
+                "properties": {
+                    "data": {
+                        "items": {
+                            "$ref": "#/components/schemas/api.MavenPackageFileResponse"
+                        },
+                        "type": "array"
+                    },
+                    "links": {
+                        "$ref": "#/components/schemas/api.Links"
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/api.ResponseMetadata"
+                    }
+                },
+                "type": "object"
+            },
+            "api.MavenPackageFileResponse": {
+                "properties": {
+                    "category": {
+                        "enum": [
+                            "package",
+                            "unknown"
+                        ],
+                        "type": "string"
+                    },
+                    "filename": {
+                        "type": "string"
+                    },
+                    "packagetype": {
+                        "description": "Known package extension inferred from the discovered filename, or null",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "sha256": {
+                        "description": "SHA-256, or null when unknown",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "size": {
+                        "description": "Bytes, or null when unknown",
+                        "minimum": 0,
+                        "nullable": true,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "category",
+                    "filename",
+                    "packagetype",
+                    "sha256",
+                    "size"
+                ],
+                "type": "object"
+            },
             "api.MavenPackageVersionsResponse": {
                 "properties": {
                     "group": {
@@ -7339,6 +7394,316 @@
                     }
                 },
                 "summary": "Get Java Package Detail",
+                "tags": [
+                    "packages"
+                ]
+            }
+        },
+        "/repositories/{uuid}/java_packages/{group}/{name}/{version}/files": {
+            "get": {
+                "description": "List discovered Maven artifact files (including JARs, POMs, and classifiers) for one exact full release. No upstream-version grouping or latest-build fallback. Unknown metadata is null. Maven repository metadata and separately stored security artifacts are not included. Append /{filename} to download a selected file.",
+                "operationId": "listMavenPackageFiles",
+                "parameters": [
+                    {
+                        "description": "Repository configuration UUID",
+                        "in": "path",
+                        "name": "uuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact Maven group ID",
+                        "in": "path",
+                        "name": "group",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact Maven artifact ID",
+                        "in": "path",
+                        "name": "name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact full release, including its rebuild suffix; percent-encode each segment once",
+                        "in": "path",
+                        "name": "version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Default/zero: 100; positive maximum: 200; negative: unlimited",
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "Default: 0; negative values select from the start",
+                        "in": "query",
+                        "name": "offset",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "filename, filename:asc, or filename:desc (default filename:asc)",
+                        "in": "query",
+                        "name": "sort_by",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/api.MavenPackageFileCollectionResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "428": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Precondition Required"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "RhIdentity": []
+                    }
+                ],
+                "summary": "List Maven Package Files",
+                "tags": [
+                    "packages"
+                ]
+            }
+        },
+        "/repositories/{uuid}/java_packages/{group}/{name}/{version}/files/{filename}": {
+            "get": {
+                "description": "Stream one exact, case-sensitive filename selected from the complete authorized Maven artifact inventory for an exact full release. Encode each path segment once. Listing pagination does not constrain selection. Returns the full 200 representation; range/resume and conditional downloads are not supported. Interrupted streams abort without appending JSON. Check transfer completion and verify the listing SHA-256 when available. Inventory and content are separate requests against a mutable distribution.",
+                "operationId": "downloadMavenPackageFile",
+                "parameters": [
+                    {
+                        "description": "Repository configuration UUID",
+                        "in": "path",
+                        "name": "uuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact Maven group ID",
+                        "in": "path",
+                        "name": "group",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact Maven artifact ID",
+                        "in": "path",
+                        "name": "name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact full release, including its rebuild suffix",
+                        "in": "path",
+                        "name": "version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact inventory filename; separators, controls, . and .. are rejected",
+                        "in": "path",
+                        "name": "filename",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "format": "binary",
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "description": "Complete file bytes; a 200 status alone does not establish transfer completion",
+                        "headers": {
+                            "Cache-Control": {
+                                "description": "private, no-store",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Content-Disposition": {
+                                "description": "Attachment with the selected inventory filename",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Content-Length": {
+                                "description": "Bytes when known; omitted when unknown",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-Content-Type-Options": {
+                                "description": "nosniff",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "428": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Precondition Required"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "RhIdentity": []
+                    }
+                ],
+                "summary": "Download a Maven Package File",
                 "tags": [
                     "packages"
                 ]

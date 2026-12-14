@@ -288,6 +288,7 @@ const (
 	ImageTypesEdgeContainer              ImageTypes = "edge-container"
 	ImageTypesEdgeInstaller              ImageTypes = "edge-installer"
 	ImageTypesEverythingNetworkInstaller ImageTypes = "everything-network-installer"
+	ImageTypesGce3p                      ImageTypes = "gce-3p"
 	ImageTypesGcp                        ImageTypes = "gcp"
 	ImageTypesGcpRhui                    ImageTypes = "gcp-rhui"
 	ImageTypesGuestImage                 ImageTypes = "guest-image"
@@ -344,6 +345,8 @@ func (e ImageTypes) Valid() bool {
 	case ImageTypesEdgeInstaller:
 		return true
 	case ImageTypesEverythingNetworkInstaller:
+		return true
+	case ImageTypesGce3p:
 		return true
 	case ImageTypesGcp:
 		return true
@@ -1264,6 +1267,13 @@ type Disk struct {
 	// Example: 2 GiB
 	Minsize    *Minsize    `json:"minsize,omitempty"`
 	Partitions []Partition `json:"partitions"`
+
+	// SectorSize Logical sector size in bytes for the disk image. Must be a power
+	// of 2 (commonly 512 or 4096). Defaults to 512 when not specified.
+	//
+	//
+	// Example: 4096
+	SectorSize *uint64 `json:"sector_size,omitempty"`
 
 	// Type Type of the partition table
 	Type *DiskType `json:"type,omitempty"`
