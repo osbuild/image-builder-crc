@@ -7,6 +7,27 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for ApiCoverageTrackingStatus.
+const (
+	TrackingActive   ApiCoverageTrackingStatus = "active"
+	TrackingDisabled ApiCoverageTrackingStatus = "disabled"
+	TrackingPending  ApiCoverageTrackingStatus = "pending"
+)
+
+// Valid indicates whether the value is a known member of the ApiCoverageTrackingStatus enum.
+func (e ApiCoverageTrackingStatus) Valid() bool {
+	switch e {
+	case TrackingActive:
+		return true
+	case TrackingDisabled:
+		return true
+	case TrackingPending:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ApiMavenPackageFileResponseCategory.
 const (
 	ApiMavenPackageFileResponseCategoryPackage ApiMavenPackageFileResponseCategory = "package"
@@ -19,6 +40,24 @@ func (e ApiMavenPackageFileResponseCategory) Valid() bool {
 	case ApiMavenPackageFileResponseCategoryPackage:
 		return true
 	case ApiMavenPackageFileResponseCategoryUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ApiNpmPackageFileResponseCategory.
+const (
+	ApiNpmPackageFileResponseCategoryPackage ApiNpmPackageFileResponseCategory = "package"
+	ApiNpmPackageFileResponseCategoryUnknown ApiNpmPackageFileResponseCategory = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the ApiNpmPackageFileResponseCategory enum.
+func (e ApiNpmPackageFileResponseCategory) Valid() bool {
+	switch e {
+	case ApiNpmPackageFileResponseCategoryPackage:
+		return true
+	case ApiNpmPackageFileResponseCategoryUnknown:
 		return true
 	default:
 		return false
@@ -55,6 +94,21 @@ func (e ApiRepositoryRequestOrigin) Valid() bool {
 	case External:
 		return true
 	case Upload:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ApiUpdateCoverageReportSessionRequestTrackingEnabled.
+const (
+	False ApiUpdateCoverageReportSessionRequestTrackingEnabled = false
+)
+
+// Valid indicates whether the value is a known member of the ApiUpdateCoverageReportSessionRequestTrackingEnabled enum.
+func (e ApiUpdateCoverageReportSessionRequestTrackingEnabled) Valid() bool {
+	switch e {
+	case False:
 		return true
 	default:
 		return false
@@ -130,6 +184,13 @@ type ApiContentUnitSearchRequest struct {
 	Uuids *[]string `json:"uuids,omitempty"`
 }
 
+// ApiCoverageReportCollectionResponse defines model for api.CoverageReportCollectionResponse.
+type ApiCoverageReportCollectionResponse struct {
+	Data  *[]ApiCoverageReportResponse `json:"data,omitempty"`
+	Links *ApiLinks                    `json:"links,omitempty"`
+	Meta  *ApiResponseMetadata         `json:"meta,omitempty"`
+}
+
 // ApiCoverageReportPackageCollectionResponse defines model for api.CoverageReportPackageCollectionResponse.
 type ApiCoverageReportPackageCollectionResponse struct {
 	// Data List of packages
@@ -188,9 +249,13 @@ type ApiCoverageReportResponse struct {
 
 	// CreatedAt Timestamp when the report was created
 	CreatedAt *string `json:"created_at,omitempty"`
+	CreatedBy *string `json:"created_by,omitempty"`
 
 	// CveSummary Count of CVEs fixed in remediated repos across covered packages, by severity
 	CveSummary *ApiCveCount `json:"cve_summary,omitempty"`
+
+	// EcosystemCoverageCounts Per-ecosystem package counts, in the same order as ecosystem_coverage_summary
+	EcosystemCoverageCounts *[]ApiEcosystemCoverageCounts `json:"ecosystem_coverage_counts,omitempty"`
 
 	// EcosystemCoveragePercentages Per-ecosystem percentages, in the same order as ecosystem_coverage_summary
 	EcosystemCoveragePercentages *[]ApiEcosystemCoveragePercentages `json:"ecosystem_coverage_percentages,omitempty"`
@@ -199,13 +264,17 @@ type ApiCoverageReportResponse struct {
 	EcosystemCoverageSummary *[]ApiEcosystemCoverageSummary `json:"ecosystem_coverage_summary,omitempty"`
 
 	// ExactMatches Number of packages with name and version found
-	ExactMatches *int `json:"exact_matches,omitempty"`
+	ExactMatches *int    `json:"exact_matches,omitempty"`
+	Filename     *string `json:"filename,omitempty"`
 
 	// InputFormat Detected manifest format
 	InputFormat *string `json:"input_format,omitempty"`
 
 	// PartialMatches Number of packages with name found but not version
 	PartialMatches *int `json:"partial_matches,omitempty"`
+
+	// Session Current session on report detail, when visible to the caller.
+	Session *ApiCoverageReportSessionSummary `json:"session,omitempty"`
 
 	// SkippedEntries Package entries skipped because no usable identity could be extracted; absent for older reports
 	SkippedEntries *int `json:"skipped_entries,omitempty"`
@@ -220,6 +289,37 @@ type ApiCoverageReportResponse struct {
 	Unmatched *int    `json:"unmatched,omitempty"`
 	Uuid      *string `json:"uuid,omitempty"`
 }
+
+// ApiCoverageReportSessionCollectionResponse defines model for api.CoverageReportSessionCollectionResponse.
+type ApiCoverageReportSessionCollectionResponse struct {
+	Data  *[]ApiCoverageReportSessionResponse `json:"data,omitempty"`
+	Links *ApiLinks                           `json:"links,omitempty"`
+	Meta  *ApiResponseMetadata                `json:"meta,omitempty"`
+}
+
+// ApiCoverageReportSessionResponse defines model for api.CoverageReportSessionResponse.
+type ApiCoverageReportSessionResponse struct {
+	CreatedAt           *string                    `json:"created_at,omitempty"`
+	CreatedBy           *string                    `json:"created_by,omitempty"`
+	DisplayName         *string                    `json:"display_name,omitempty"`
+	InitialCoveredCount *int                       `json:"initial_covered_count,omitempty"`
+	LastAnalyzedAt      *string                    `json:"last_analyzed_at,omitempty"`
+	LastReport          *ApiCoverageReportResponse `json:"last_report,omitempty"`
+	LastReportUuid      *string                    `json:"last_report_uuid,omitempty"`
+	TrackingStatus      *ApiCoverageTrackingStatus `json:"tracking_status,omitempty"`
+	UpdatedAt           *string                    `json:"updated_at,omitempty"`
+	Uuid                *string                    `json:"uuid,omitempty"`
+}
+
+// ApiCoverageReportSessionSummary defines model for api.CoverageReportSessionSummary.
+type ApiCoverageReportSessionSummary struct {
+	DisplayName    *string                    `json:"display_name,omitempty"`
+	TrackingStatus *ApiCoverageTrackingStatus `json:"tracking_status,omitempty"`
+	Uuid           *string                    `json:"uuid,omitempty"`
+}
+
+// ApiCoverageTrackingStatus defines model for api.CoverageTrackingStatus.
+type ApiCoverageTrackingStatus string
 
 // ApiCreateUploadRequest defines model for api.CreateUploadRequest.
 type ApiCreateUploadRequest struct {
@@ -253,6 +353,35 @@ type ApiCveRange struct {
 
 	// Low Lowest CVSS severity score among the package's CVEs
 	Low *float32 `json:"low,omitempty"`
+}
+
+// ApiEcosystemCoverageCounts defines model for api.EcosystemCoverageCounts.
+type ApiEcosystemCoverageCounts struct {
+	Ecosystem *string `json:"ecosystem,omitempty"`
+
+	// Exact Exact version match
+	Exact *int `json:"exact,omitempty"`
+
+	// Major Partial match through the major component
+	Major *int `json:"major,omitempty"`
+
+	// MajorHigher User major is higher than every catalog major
+	MajorHigher *int `json:"major_higher,omitempty"`
+
+	// MajorLower User major is lower than every catalog major
+	MajorLower *int `json:"major_lower,omitempty"`
+
+	// Minor Partial match through the minor component
+	Minor *int `json:"minor,omitempty"`
+
+	// NoCoverage Name is not in the catalog
+	NoCoverage *int `json:"no_coverage,omitempty"`
+
+	// None Name is in the catalog and no closer segment applies
+	None *int `json:"none,omitempty"`
+
+	// Patch Partial match through the patch component
+	Patch *int `json:"patch,omitempty"`
 }
 
 // ApiEcosystemCoveragePercentages defines model for api.EcosystemCoveragePercentages.
@@ -765,6 +894,31 @@ type ApiNpmPackageDetailResponse struct {
 	UpstreamVersion *string           `json:"upstream_version,omitempty"`
 	Version         *string           `json:"version,omitempty"`
 }
+
+// ApiNpmPackageFileCollectionResponse defines model for api.NpmPackageFileCollectionResponse.
+type ApiNpmPackageFileCollectionResponse struct {
+	Data  *[]ApiNpmPackageFileResponse `json:"data,omitempty"`
+	Links *ApiLinks                    `json:"links,omitempty"`
+	Meta  *ApiResponseMetadata         `json:"meta,omitempty"`
+}
+
+// ApiNpmPackageFileResponse defines model for api.NpmPackageFileResponse.
+type ApiNpmPackageFileResponse struct {
+	Category ApiNpmPackageFileResponseCategory `json:"category"`
+	Filename string                            `json:"filename"`
+
+	// Packagetype Known package extension inferred from the discovered filename, or null
+	Packagetype *string `json:"packagetype"`
+
+	// Sha256 SHA-256, or null when unknown
+	Sha256 *string `json:"sha256"`
+
+	// Size Bytes, or null when unknown
+	Size *int `json:"size"`
+}
+
+// ApiNpmPackageFileResponseCategory defines model for ApiNpmPackageFileResponse.Category.
+type ApiNpmPackageFileResponseCategory string
 
 // ApiNpmPackageVersionsResponse defines model for api.NpmPackageVersionsResponse.
 type ApiNpmPackageVersionsResponse struct {
@@ -1993,6 +2147,15 @@ type ApiUUIDListRequest struct {
 	Uuids []string `json:"uuids"`
 }
 
+// ApiUpdateCoverageReportSessionRequest defines model for api.UpdateCoverageReportSessionRequest.
+type ApiUpdateCoverageReportSessionRequest struct {
+	DisplayName     *string                                               `json:"display_name,omitempty"`
+	TrackingEnabled *ApiUpdateCoverageReportSessionRequestTrackingEnabled `json:"tracking_enabled,omitempty"`
+}
+
+// ApiUpdateCoverageReportSessionRequestTrackingEnabled defines model for ApiUpdateCoverageReportSessionRequest.TrackingEnabled.
+type ApiUpdateCoverageReportSessionRequestTrackingEnabled bool
+
 // ApiUpload defines model for api.Upload.
 type ApiUpload struct {
 	// Href HREF to the unfinished upload, use with internal API
@@ -2102,6 +2265,30 @@ type ErrorsHandlerError struct {
 	Title *string `json:"title,omitempty"`
 }
 
+// ListCoverageReportSessionsParams defines parameters for ListCoverageReportSessions.
+type ListCoverageReportSessionsParams struct {
+	// Offset Starting point for pagination. Default: 0
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// Limit Number of items per page. Default: 100, maximum: 100
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Search Filter by session display name
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
+
+	// TrackingStatus Filter by session tracking status (disabled, pending, active)
+	TrackingStatus *string `form:"tracking_status,omitempty" json:"tracking_status,omitempty"`
+}
+
+// ListCoverageReportsParams defines parameters for ListCoverageReports.
+type ListCoverageReportsParams struct {
+	// Offset Starting point for pagination. Default: 0
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// Limit Number of items per page. Default: 100, maximum: 100
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // CreateCoverageReportMultipartBody defines body for CreateCoverageReport for multipart/form-data ContentType.
 type CreateCoverageReportMultipartBody struct {
 	// CatalogSource Catalog source for analysis: db (default) or pulp
@@ -2109,6 +2296,9 @@ type CreateCoverageReportMultipartBody struct {
 
 	// File Manifest file (CycloneDX, SPDX, etc.)
 	File openapi_types.File `json:"file"`
+
+	// TrackingRequested Enable tracking after the first completed analysis with coverage metrics (default false)
+	TrackingRequested *bool `json:"tracking_requested,omitempty"`
 }
 
 // ListCoverageReportPackagesParams defines parameters for ListCoverageReportPackages.
@@ -2121,6 +2311,9 @@ type ListCoverageReportPackagesParams struct {
 
 	// MatchStatus A comma separated list of match statuses to filter on (exact, partial, none)
 	MatchStatus *string `form:"match_status,omitempty" json:"match_status,omitempty"`
+
+	// MatchView A comma separated list of Lens match buckets to filter on (exact, patch, minor, major, none)
+	MatchView *string `form:"match_view,omitempty" json:"match_view,omitempty"`
 
 	// CveSeverities A comma separated list of CVE severities to filter on (critical, important, moderate, low)
 	CveSeverities *string `form:"cve_severities,omitempty" json:"cve_severities,omitempty"`
@@ -2275,7 +2468,7 @@ type ListLightwellPackageVersionsParams struct {
 	// Name Filter by package name (substring match)
 	Name *string `form:"name,omitempty" json:"name,omitempty"`
 
-	// SecurityLevel Filter by security level (validated, remediated)
+	// SecurityLevel Filter by security level (validated, remediated, predisclosure)
 	SecurityLevel *string `form:"security_level,omitempty" json:"security_level,omitempty"`
 
 	// Repository Filter by repository name
@@ -2443,6 +2636,18 @@ type ListRepositoriesEnvironmentsParams struct {
 
 // ListMavenPackageFilesParams defines parameters for ListMavenPackageFiles.
 type ListMavenPackageFilesParams struct {
+	// Limit Default/zero: 100; positive maximum: 200; negative: unlimited
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Offset Default: 0; negative values select from the start
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// SortBy filename, filename:asc, or filename:desc (default filename:asc)
+	SortBy *string `form:"sort_by,omitempty" json:"sort_by,omitempty"`
+}
+
+// ListNpmPackageFilesParams defines parameters for ListNpmPackageFiles.
+type ListNpmPackageFilesParams struct {
 	// Limit Default/zero: 100; positive maximum: 200; negative: unlimited
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
@@ -2674,6 +2879,9 @@ type SetUserPreferenceJSONBody = string
 
 // SetUserPreferenceParamsLabel defines parameters for SetUserPreference.
 type SetUserPreferenceParamsLabel string
+
+// UpdateCoverageReportSessionJSONRequestBody defines body for UpdateCoverageReportSession for application/json ContentType.
+type UpdateCoverageReportSessionJSONRequestBody = ApiUpdateCoverageReportSessionRequest
 
 // CreateCoverageReportMultipartRequestBody defines body for CreateCoverageReport for multipart/form-data ContentType.
 type CreateCoverageReportMultipartRequestBody CreateCoverageReportMultipartBody

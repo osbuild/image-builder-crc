@@ -87,6 +87,23 @@
                 },
                 "type": "object"
             },
+            "api.CoverageReportCollectionResponse": {
+                "properties": {
+                    "data": {
+                        "items": {
+                            "$ref": "#/components/schemas/api.CoverageReportResponse"
+                        },
+                        "type": "array"
+                    },
+                    "links": {
+                        "$ref": "#/components/schemas/api.Links"
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/api.ResponseMetadata"
+                    }
+                },
+                "type": "object"
+            },
             "api.CoverageReportPackageCollectionResponse": {
                 "properties": {
                     "data": {
@@ -189,6 +206,9 @@
                         "description": "Timestamp when the report was created",
                         "type": "string"
                     },
+                    "created_by": {
+                        "type": "string"
+                    },
                     "cve_summary": {
                         "allOf": [
                             {
@@ -196,6 +216,13 @@
                             }
                         ],
                         "description": "Count of CVEs fixed in remediated repos across covered packages, by severity"
+                    },
+                    "ecosystem_coverage_counts": {
+                        "description": "Per-ecosystem package counts, in the same order as ecosystem_coverage_summary",
+                        "items": {
+                            "$ref": "#/components/schemas/api.EcosystemCoverageCounts"
+                        },
+                        "type": "array"
                     },
                     "ecosystem_coverage_percentages": {
                         "description": "Per-ecosystem percentages, in the same order as ecosystem_coverage_summary",
@@ -215,6 +242,9 @@
                         "description": "Number of packages with name and version found",
                         "type": "integer"
                     },
+                    "filename": {
+                        "type": "string"
+                    },
                     "input_format": {
                         "description": "Detected manifest format",
                         "type": "string"
@@ -222,6 +252,14 @@
                     "partial_matches": {
                         "description": "Number of packages with name found but not version",
                         "type": "integer"
+                    },
+                    "session": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/api.CoverageReportSessionSummary"
+                            }
+                        ],
+                        "description": "Current session on report detail, when visible to the caller."
                     },
                     "skipped_entries": {
                         "description": "Package entries skipped because no usable identity could be extracted; absent for older reports",
@@ -244,6 +282,85 @@
                     }
                 },
                 "type": "object"
+            },
+            "api.CoverageReportSessionCollectionResponse": {
+                "properties": {
+                    "data": {
+                        "items": {
+                            "$ref": "#/components/schemas/api.CoverageReportSessionResponse"
+                        },
+                        "type": "array"
+                    },
+                    "links": {
+                        "$ref": "#/components/schemas/api.Links"
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/api.ResponseMetadata"
+                    }
+                },
+                "type": "object"
+            },
+            "api.CoverageReportSessionResponse": {
+                "properties": {
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "created_by": {
+                        "type": "string"
+                    },
+                    "display_name": {
+                        "type": "string"
+                    },
+                    "initial_covered_count": {
+                        "type": "integer"
+                    },
+                    "last_analyzed_at": {
+                        "type": "string"
+                    },
+                    "last_report": {
+                        "$ref": "#/components/schemas/api.CoverageReportResponse"
+                    },
+                    "last_report_uuid": {
+                        "type": "string"
+                    },
+                    "tracking_status": {
+                        "$ref": "#/components/schemas/api.CoverageTrackingStatus"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    },
+                    "uuid": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "api.CoverageReportSessionSummary": {
+                "properties": {
+                    "display_name": {
+                        "type": "string"
+                    },
+                    "tracking_status": {
+                        "$ref": "#/components/schemas/api.CoverageTrackingStatus"
+                    },
+                    "uuid": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "api.CoverageTrackingStatus": {
+                "enum": [
+                    "disabled",
+                    "pending",
+                    "active"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                    "TrackingDisabled",
+                    "TrackingPending",
+                    "TrackingActive"
+                ]
             },
             "api.CreateUploadRequest": {
                 "properties": {
@@ -298,6 +415,46 @@
                     "low": {
                         "description": "Lowest CVSS severity score among the package's CVEs",
                         "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "api.EcosystemCoverageCounts": {
+                "properties": {
+                    "ecosystem": {
+                        "type": "string"
+                    },
+                    "exact": {
+                        "description": "Exact version match",
+                        "type": "integer"
+                    },
+                    "major": {
+                        "description": "Partial match through the major component",
+                        "type": "integer"
+                    },
+                    "major_higher": {
+                        "description": "User major is higher than every catalog major",
+                        "type": "integer"
+                    },
+                    "major_lower": {
+                        "description": "User major is lower than every catalog major",
+                        "type": "integer"
+                    },
+                    "minor": {
+                        "description": "Partial match through the minor component",
+                        "type": "integer"
+                    },
+                    "no_coverage": {
+                        "description": "Name is not in the catalog",
+                        "type": "integer"
+                    },
+                    "none": {
+                        "description": "Name is in the catalog and no closer segment applies",
+                        "type": "integer"
+                    },
+                    "patch": {
+                        "description": "Partial match through the patch component",
+                        "type": "integer"
                     }
                 },
                 "type": "object"
@@ -1328,6 +1485,61 @@
                         "type": "string"
                     }
                 },
+                "type": "object"
+            },
+            "api.NpmPackageFileCollectionResponse": {
+                "properties": {
+                    "data": {
+                        "items": {
+                            "$ref": "#/components/schemas/api.NpmPackageFileResponse"
+                        },
+                        "type": "array"
+                    },
+                    "links": {
+                        "$ref": "#/components/schemas/api.Links"
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/api.ResponseMetadata"
+                    }
+                },
+                "type": "object"
+            },
+            "api.NpmPackageFileResponse": {
+                "properties": {
+                    "category": {
+                        "enum": [
+                            "package",
+                            "unknown"
+                        ],
+                        "type": "string"
+                    },
+                    "filename": {
+                        "type": "string"
+                    },
+                    "packagetype": {
+                        "description": "Known package extension inferred from the discovered filename, or null",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "sha256": {
+                        "description": "SHA-256, or null when unknown",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "size": {
+                        "description": "Bytes, or null when unknown",
+                        "minimum": 0,
+                        "nullable": true,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "category",
+                    "filename",
+                    "packagetype",
+                    "sha256",
+                    "size"
+                ],
                 "type": "object"
             },
             "api.NpmPackageVersionsResponse": {
@@ -3471,6 +3683,20 @@
                 ],
                 "type": "object"
             },
+            "api.UpdateCoverageReportSessionRequest": {
+                "properties": {
+                    "display_name": {
+                        "type": "string"
+                    },
+                    "tracking_enabled": {
+                        "enum": [
+                            false
+                        ],
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
             "api.Upload": {
                 "properties": {
                     "href": {
@@ -3661,7 +3887,239 @@
     },
     "openapi": "3.0.3",
     "paths": {
+        "/coverage_report_sessions/": {
+            "get": {
+                "description": "List coverage report sessions with at least one report.",
+                "operationId": "listCoverageReportSessions",
+                "parameters": [
+                    {
+                        "description": "Starting point for pagination. Default: 0",
+                        "in": "query",
+                        "name": "offset",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "Number of items per page. Default: 100, maximum: 100",
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "Filter by session display name",
+                        "in": "query",
+                        "name": "search",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Filter by session tracking status (disabled, pending, active)",
+                        "in": "query",
+                        "name": "tracking_status",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/api.CoverageReportSessionCollectionResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "428": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Precondition Required"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "summary": "List coverage report sessions",
+                "tags": [
+                    "coverage_report_sessions"
+                ]
+            }
+        },
+        "/coverage_report_sessions/{uuid}": {
+            "patch": {
+                "description": "Update a coverage report session.",
+                "operationId": "updateCoverageReportSession",
+                "parameters": [
+                    {
+                        "description": "Coverage report session UUID",
+                        "in": "path",
+                        "name": "uuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/api.UpdateCoverageReportSessionRequest"
+                            }
+                        }
+                    },
+                    "description": "Session fields to update",
+                    "required": true,
+                    "x-originalParamName": "body"
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "428": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Precondition Required"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "summary": "Update coverage report session",
+                "tags": [
+                    "coverage_report_sessions"
+                ]
+            }
+        },
         "/coverage_reports/": {
+            "get": {
+                "description": "List coverage reports.",
+                "operationId": "listCoverageReports",
+                "parameters": [
+                    {
+                        "description": "Starting point for pagination. Default: 0",
+                        "in": "query",
+                        "name": "offset",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "Number of items per page. Default: 100, maximum: 100",
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/api.CoverageReportCollectionResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "428": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Precondition Required"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "summary": "List coverage reports",
+                "tags": [
+                    "coverage_reports"
+                ]
+            },
             "post": {
                 "description": "Upload a manifest file and start coverage analysis.",
                 "operationId": "createCoverageReport",
@@ -3680,6 +4138,11 @@
                                         "format": "binary",
                                         "type": "string",
                                         "x-formData-name": "file"
+                                    },
+                                    "tracking_requested": {
+                                        "description": "Enable tracking after the first completed analysis with coverage metrics (default false)",
+                                        "type": "boolean",
+                                        "x-formData-name": "tracking_requested"
                                     }
                                 },
                                 "required": [
@@ -3749,6 +4212,70 @@
             }
         },
         "/coverage_reports/{uuid}": {
+            "delete": {
+                "description": "Delete a coverage report.",
+                "operationId": "deleteCoverageReport",
+                "parameters": [
+                    {
+                        "description": "Coverage report UUID",
+                        "in": "path",
+                        "name": "uuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "428": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Precondition Required"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "summary": "Delete coverage report",
+                "tags": [
+                    "coverage_reports"
+                ]
+            },
             "get": {
                 "description": "Return a coverage report by UUID.",
                 "operationId": "getCoverageReport",
@@ -3845,6 +4372,14 @@
                         "description": "A comma separated list of match statuses to filter on (exact, partial, none)",
                         "in": "query",
                         "name": "match_status",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "A comma separated list of Lens match buckets to filter on (exact, patch, minor, major, none)",
+                        "in": "query",
+                        "name": "match_view",
                         "schema": {
                             "type": "string"
                         }
@@ -4880,7 +5415,7 @@
                         }
                     },
                     {
-                        "description": "Filter by security level (validated, remediated)",
+                        "description": "Filter by security level (validated, remediated, predisclosure)",
                         "in": "query",
                         "name": "security_level",
                         "schema": {
@@ -7895,6 +8430,316 @@
                     }
                 },
                 "summary": "Get JS Package Detail",
+                "tags": [
+                    "packages"
+                ]
+            }
+        },
+        "/repositories/{uuid}/javascript_packages/{scope}/{name}/{version}/files": {
+            "get": {
+                "description": "List discovered npm package files for one exact full release. No upstream-version grouping or latest-build fallback. Unknown metadata is null. npm registry metadata and separately stored security artifacts are not included. Append /{filename} to download a selected file.",
+                "operationId": "listNpmPackageFiles",
+                "parameters": [
+                    {
+                        "description": "Repository configuration UUID",
+                        "in": "path",
+                        "name": "uuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "npm scope including @; use - for unscoped packages",
+                        "in": "path",
+                        "name": "scope",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact npm package name",
+                        "in": "path",
+                        "name": "name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact full release, including its rebuild suffix; percent-encode each segment once",
+                        "in": "path",
+                        "name": "version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Default/zero: 100; positive maximum: 200; negative: unlimited",
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "Default: 0; negative values select from the start",
+                        "in": "query",
+                        "name": "offset",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "filename, filename:asc, or filename:desc (default filename:asc)",
+                        "in": "query",
+                        "name": "sort_by",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/api.NpmPackageFileCollectionResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "428": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Precondition Required"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "RhIdentity": []
+                    }
+                ],
+                "summary": "List npm Package Files",
+                "tags": [
+                    "packages"
+                ]
+            }
+        },
+        "/repositories/{uuid}/javascript_packages/{scope}/{name}/{version}/files/{filename}": {
+            "get": {
+                "description": "Stream one exact, case-sensitive filename selected from the complete authorized npm inventory for an exact full release. Encode each path segment once. Listing pagination does not constrain selection. Returns the full 200 representation; range/resume and conditional downloads are not supported. Interrupted streams abort without appending JSON. Check transfer completion and verify the listing SHA-256 when available. Inventory and content are separate requests against a mutable distribution.",
+                "operationId": "downloadNpmPackageFile",
+                "parameters": [
+                    {
+                        "description": "Repository configuration UUID",
+                        "in": "path",
+                        "name": "uuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "npm scope including @; use - for unscoped packages",
+                        "in": "path",
+                        "name": "scope",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact npm package name",
+                        "in": "path",
+                        "name": "name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact full release, including its rebuild suffix",
+                        "in": "path",
+                        "name": "version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact inventory filename; separators, controls, . and .. are rejected",
+                        "in": "path",
+                        "name": "filename",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "format": "binary",
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "description": "Complete file bytes; a 200 status alone does not establish transfer completion",
+                        "headers": {
+                            "Cache-Control": {
+                                "description": "private, no-store",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Content-Disposition": {
+                                "description": "Attachment with the selected inventory filename",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Content-Length": {
+                                "description": "Bytes when known; omitted when unknown",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-Content-Type-Options": {
+                                "description": "nosniff",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "428": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Precondition Required"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/errors.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "RhIdentity": []
+                    }
+                ],
+                "summary": "Download an npm Package File",
                 "tags": [
                     "packages"
                 ]
